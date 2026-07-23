@@ -5,6 +5,16 @@ investigate system audit logs.
 
 **Stack:** React (Vite) · Node.js + Express · MongoDB (Mongoose)
 
+## Live app
+
+- **Dashboard:** https://security-dashboard-wheat.vercel.app
+- **API:** https://security-dashboard-api-m752.onrender.com/api (e.g. `/api/health`, `/api/audit-logs`)
+
+Frontend is deployed on Vercel; backend is deployed on Render (free tier) against a MongoDB
+Atlas cluster, pre-loaded with 10,000 sample audit log records. Note: the Render free tier
+spins the API down after ~15 minutes of inactivity, so the first request after a while can
+take 30-50s to respond while it wakes back up — subsequent requests are fast.
+
 ## 1. Overview
 
 - `POST /api/audit-logs/bulk` accepts up to 10,000 log records in a single request and stores
@@ -147,17 +157,18 @@ Frontend on `http://localhost:5173`, API on `http://localhost:4000`.
 
 ## 6. Deployment
 
-This repo is deploy-ready but not deployed as part of this submission — bring your own
-MongoDB Atlas cluster and hosting accounts. Suggested path:
+Deployed as described in [Live app](#live-app) above:
 
-1. **Database:** Create a free MongoDB Atlas cluster, allow-list your hosting provider's
-   egress IPs (or `0.0.0.0/0` for a quick demo), and copy the connection string.
-2. **Backend:** Deploy `backend/` (it has a `Dockerfile`) to Render, Railway, or Fly.io. Set
-   env vars `MONGODB_URI` (your Atlas string), `PORT`, and `CORS_ORIGIN` (your deployed
-   frontend's URL).
-3. **Frontend:** Deploy `frontend/` to Vercel/Netlify, or build the Docker image with
-   `VITE_API_BASE_URL` pointed at your deployed backend's `/api` path.
-4. Update `CORS_ORIGIN` on the backend once you know the frontend's final URL.
+1. **Database:** MongoDB Atlas cluster (`security_dashboard` database).
+2. **Backend:** `backend/` deployed to Render as a Node web service (root dir `backend`,
+   build `npm install`, start `npm start`), with env vars `MONGODB_URI` (Atlas connection
+   string) and `CORS_ORIGIN` locked to the deployed frontend's exact origin.
+3. **Frontend:** `frontend/` deployed to Vercel, built with `VITE_API_BASE_URL` set at build
+   time (Vite inlines `import.meta.env.*` values into the bundle at build, so this can't be
+   changed post-build without a rebuild) to the Render backend's `/api` path.
+
+To redeploy elsewhere (Railway, Fly.io, Netlify, etc.), both services still have their
+`Dockerfile`s and the same env var contract — swap the host, keep the env vars.
 
 ## 7. Sample data
 
